@@ -1,0 +1,19 @@
+# Build output
+build/
+
+# Local presets
+CMakeUserPresets.json
+
+# Qt Creator / IDE local files
+.qtcreator/
+.idea/
+.vscode/
+*.user
+*.autosave
+
+# Personal learning plan
+doc/PLAN.md
+
+# OS metadata
+.DS_Store
+Thumbs.db
