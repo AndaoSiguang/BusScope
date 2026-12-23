@@ -6,6 +6,7 @@
 
 class QAction;
 class QCloseEvent;
+class PacketTableModel;
 
 class MainWindow : public QMainWindow
 {
@@ -27,6 +28,9 @@ private:
 
     void loadSettings();
     void saveSettings();
+
+private:
+    PacketTableModel *m_model;
 };
 
 #endif // MAINWINDOW_H

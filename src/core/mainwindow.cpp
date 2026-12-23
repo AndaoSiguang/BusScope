@@ -3,16 +3,17 @@
 #include <QAction>
 #include <QCloseEvent>
 #include <QDockWidget>
-#include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPlainTextEdit>
 #include <QSettings>
 #include <QStatusBar>
 #include <QToolBar>
+#include <QTableView>
+#include "models/packet_table_model.h"
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
+    : QMainWindow(parent), m_model(new PacketTableModel(this))
 {
     resize(1000, 700);
     setWindowTitle(tr("Bus Scope"));
@@ -96,9 +97,12 @@ void MainWindow::createStatusBar()
 
 void MainWindow::createCentralWidget()
 {
-    QLabel *centralLabel = new QLabel(tr("中央区域"), this);
-    centralLabel->setAlignment(Qt::AlignCenter);
-    setCentralWidget(centralLabel);
+    QTableView *centralView = new QTableView(this);
+    centralView->setObjectName("PacketTableView");
+    centralView->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    centralView->setSelectionBehavior(QAbstractItemView::SelectRows);
+    centralView->setModel(m_model);
+    setCentralWidget(centralView);
 }
 
 void MainWindow::loadSettings()
