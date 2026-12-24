@@ -7,6 +7,7 @@
 class QAction;
 class QCloseEvent;
 class PacketTableModel;
+class FakeDataSource;
 
 class MainWindow : public QMainWindow
 {
@@ -31,6 +32,7 @@ private:
 
 private:
     PacketTableModel *m_model;
+    FakeDataSource *m_dataSource;
 };
 
 #endif // MAINWINDOW_H

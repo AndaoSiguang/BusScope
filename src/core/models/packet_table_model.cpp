@@ -2,10 +2,10 @@
 
 PacketTableModel::PacketTableModel(QObject *parent)
     : QAbstractTableModel(parent)
+    , m_records(QVector<PacketRecord>())
 {
-    initRecords();
-}
 
+}
 int PacketTableModel::rowCount(const QModelIndex &parent) const
 {
     if(parent.isValid())
@@ -69,13 +69,19 @@ QVariant PacketTableModel::data(const QModelIndex &index, int role) const
     return QVariant();
 }
 
-void PacketTableModel::initRecords()
+void PacketTableModel::appendRows(const QVector<PacketRecord> &records)
 {
-    for (int i = 0; i < 20; ++i){
-        PacketRecord record = {static_cast<unsigned int>(i + 1),
-                           static_cast<unsigned int>(1000 + 100 * i),
-                           static_cast<unsigned int>(i % 4),
-                           static_cast<unsigned int>(i * i)};
+    if (records.isEmpty()){
+        return;
+    }
+    const int first = static_cast<int>(m_records.size());
+    const int last = first + static_cast<int>(records.size()) - 1;
+    beginInsertRows(QModelIndex(), first, last);
+
+    for(auto record : records){
         m_records.append(record);
     }
+
+    endInsertRows();
 }
+

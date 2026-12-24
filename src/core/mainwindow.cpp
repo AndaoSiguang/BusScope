@@ -11,9 +11,11 @@
 #include <QToolBar>
 #include <QTableView>
 #include "models/packet_table_model.h"
+#include "models/fake_data_source.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_model(new PacketTableModel(this))
+    , m_dataSource(nullptr)
 {
     resize(1000, 700);
     setWindowTitle(tr("Bus Scope"));
@@ -103,6 +105,11 @@ void MainWindow::createCentralWidget()
     centralView->setSelectionBehavior(QAbstractItemView::SelectRows);
     centralView->setModel(m_model);
     setCentralWidget(centralView);
+
+    m_dataSource = new FakeDataSource(this);
+    connect(m_dataSource, &FakeDataSource::rowsReady, m_model, &PacketTableModel::appendRows);
+    connect(m_model, &PacketTableModel::rowsInserted, centralView, &QTableView::scrollToBottom);
+    m_dataSource->start();
 }
 
 void MainWindow::loadSettings()
@@ -128,3 +135,4 @@ void MainWindow::saveSettings()
     settings.setValue(QStringLiteral("MainWindow/geometry"), saveGeometry());
     settings.setValue(QStringLiteral("MainWindow/windowState"), saveState());
 }
+
