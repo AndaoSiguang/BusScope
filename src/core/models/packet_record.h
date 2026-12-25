@@ -1,6 +1,6 @@
 #ifndef PACKET_RECORD_H
 #define PACKET_RECORD_H
-#include <QObject>
+#include <QtGlobal>
 
 struct PacketRecord
 {

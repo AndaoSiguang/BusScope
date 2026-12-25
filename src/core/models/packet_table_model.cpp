@@ -1,4 +1,5 @@
 #include "packet_table_model.h"
+#include <QModelIndex>
 
 PacketTableModel::PacketTableModel(QObject *parent)
     : QAbstractTableModel(parent)
@@ -11,7 +12,7 @@ int PacketTableModel::rowCount(const QModelIndex &parent) const
     if(parent.isValid())
         return 0;
 
-    return m_records.size();
+    return static_cast<int>(m_records.size());
 }
 
 int PacketTableModel::columnCount(const QModelIndex &parent) const
@@ -27,13 +28,13 @@ QVariant PacketTableModel::headerData(int section, Qt::Orientation orientation, 
     if (role == Qt::DisplayRole && orientation == Qt::Horizontal){
         switch (section) {
         case 0:
-            return tr("serial");
+            return tr("序号");
         case 1:
-            return tr("time sample");
+            return tr("时间戳");
         case 2:
-            return tr("channel");
+            return tr("通道");
         case 3:
-            return tr("value");
+            return tr("值");
         default:
             return QVariant();
         }
@@ -76,12 +77,23 @@ void PacketTableModel::appendRows(const QVector<PacketRecord> &records)
     }
     const int first = static_cast<int>(m_records.size());
     const int last = first + static_cast<int>(records.size()) - 1;
-    beginInsertRows(QModelIndex(), first, last);
 
-    for(auto record : records){
+    beginInsertRows(QModelIndex(), first, last);
+    for(const auto& record : records){
         m_records.append(record);
     }
-
     endInsertRows();
+
+
+}
+
+void PacketTableModel::clear()
+{
+    if (m_records.isEmpty())
+        return;
+
+    beginRemoveRows(QModelIndex(), 0, static_cast<int>(m_records.size() - 1));
+    m_records.clear();
+    endRemoveRows();
 }
 

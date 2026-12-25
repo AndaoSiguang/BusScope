@@ -15,7 +15,7 @@
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_model(new PacketTableModel(this))
-    , m_dataSource(nullptr)
+    , m_dataSource(new FakeDataSource(this))
 {
     resize(1000, 700);
     setWindowTitle(tr("Bus Scope"));
@@ -81,15 +81,27 @@ void MainWindow::createMenuBar(const QList<QAction *> &sharedActions)
 void MainWindow::createToolbar(const QList<QAction *> &sharedActions)
 {
     QToolBar *fileToolbar = addToolBar(tr("文件"));
+    QToolBar *tableToolbar = addToolBar(tr("表格"));
     fileToolbar->setObjectName(QStringLiteral("FileToolbar"));
+    tableToolbar->setObjectName(QStringLiteral("TableToolbar"));
 
-    QAction *printAction = new QAction(tr("打印"), this);
+    QAction *printAction = new QAction(tr("打印"), fileToolbar);
+    QAction *startAction = new QAction(tr("开始"), tableToolbar);
+    QAction *stopAction = new QAction(tr("停止"), tableToolbar);
+    QAction *clearAction = new QAction(tr("清空"), tableToolbar);
 
     for (QAction *action : sharedActions) {
         fileToolbar->addAction(action);
     }
 
     fileToolbar->addAction(printAction);
+    tableToolbar->addAction(startAction);
+    tableToolbar->addAction(stopAction);
+    tableToolbar->addAction(clearAction);
+
+    connect(startAction, &QAction::triggered, m_dataSource, &FakeDataSource::start);
+    connect(stopAction, &QAction::triggered, m_dataSource, &FakeDataSource::stop);
+    connect(clearAction, &QAction::triggered, m_model, &PacketTableModel::clear);
 }
 
 void MainWindow::createStatusBar()
@@ -106,10 +118,15 @@ void MainWindow::createCentralWidget()
     centralView->setModel(m_model);
     setCentralWidget(centralView);
 
-    m_dataSource = new FakeDataSource(this);
+    auto updateRows = [this]{
+        statusBar()->showMessage(tr("已收 %1 行").arg(m_model->rowCount()));
+    };
+
+    connect(m_model, &PacketTableModel::rowsInserted, updateRows);
+    connect(m_model, &PacketTableModel::rowsRemoved, updateRows);
+
     connect(m_dataSource, &FakeDataSource::rowsReady, m_model, &PacketTableModel::appendRows);
     connect(m_model, &PacketTableModel::rowsInserted, centralView, &QTableView::scrollToBottom);
-    m_dataSource->start();
 }
 
 void MainWindow::loadSettings()
@@ -135,4 +152,5 @@ void MainWindow::saveSettings()
     settings.setValue(QStringLiteral("MainWindow/geometry"), saveGeometry());
     settings.setValue(QStringLiteral("MainWindow/windowState"), saveState());
 }
+
 
