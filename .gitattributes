@@ -1,0 +1,16 @@
+# 统一换行：仓库内与工作区都用 LF（MinGW / Fedora 都适用，避免 CRLF 噪音）
+* text=auto eol=lf
+
+# 明确二进制：不做换行/合并转换
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.ico  binary
+*.icns binary
+*.ttf  binary
+*.otf  binary
+*.qm   binary
+*.dll  binary
+*.exe  binary
+*.so   binary
+*.a    binary
